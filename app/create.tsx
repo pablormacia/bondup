@@ -109,7 +109,7 @@ export default function CreatePlan() {
       />
 
       <TextInput
-        placeholder="Ubicación del plan"
+        placeholder="Lugar o dirección (opcional)"
         style={styles.input}
         value={locationText}
         onChangeText={setLocationText}

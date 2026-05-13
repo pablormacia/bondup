@@ -15,7 +15,9 @@ import { router, useFocusEffect } from "expo-router";
 import { getPlans, deletePlan, initDatabase } from "../services/database";
 
 // @ts-expect-error
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import PlanCard from "../components/PlanCard";
 
 export default function Home() {
   const [plans, setPlans] = useState<any[]>([]);
@@ -63,35 +65,7 @@ export default function Home() {
         keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <TouchableOpacity
-            activeOpacity={0.9}
-            onPress={() => router.push(`/plan/${item.id}`)}
-          >
-            <View style={styles.card}>
-              {item.image ? (
-                <Image source={{ uri: item.image }} style={styles.cardImage} />
-              ) : null}
-
-              <Text style={styles.cardTitle}>{item.title}</Text>
-
-              <Text style={styles.cardDescription}>{item.description}</Text>
-
-              {item.latitude ? (
-                <Text style={styles.location}>
-                  📍 {Number(item.latitude).toFixed(4)}
-                  {" - "}
-                  {Number(item.longitude).toFixed(4)}
-                </Text>
-              ) : null}
-
-              <TouchableOpacity
-                style={styles.deleteButton}
-                onPress={() => handleDelete(item.id)}
-              >
-                <Ionicons name="trash-outline" size={22} color="#FF3B30" />
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
+          <PlanCard plan={item} onDelete={handleDelete} />
         )}
       />
     </View>
@@ -104,56 +78,27 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F5F5",
     padding: 20,
   },
-
   title: {
     fontSize: 32,
     fontWeight: "700",
     marginBottom: 20,
   },
-
   button: {
     backgroundColor: "#111",
     padding: 16,
     borderRadius: 14,
     marginBottom: 20,
   },
-
   buttonText: {
     color: "#FFF",
     textAlign: "center",
     fontWeight: "600",
     fontSize: 16,
   },
-
-  card: {
-    backgroundColor: "#FFF",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 14,
-    overflow: 'hidden',
-  },
-
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 6,
-  },
-
-  cardDescription: {
-    color: "#666",
-    lineHeight: 22,
-  },
   deleteButton: {
-  alignSelf: 'flex-end',
-  marginTop: 12,
-},
-  cardImage: {
-    width: "100%",
-    height: 180,
-    borderRadius: 14,
-    marginBottom: 14,
+    alignSelf: "flex-end",
+    marginTop: 12,
   },
-
   location: {
     marginTop: 10,
     color: "#666",
