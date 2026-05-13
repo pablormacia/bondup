@@ -1,5 +1,15 @@
 import * as SQLite from 'expo-sqlite'
 
+export type Plan = {
+  id: number
+  title: string
+  description: string
+  image: string
+  latitude: number
+  longitude: number
+}
+
+
 const db = SQLite.openDatabaseSync('bondup.db')
 
 export function initDatabase() {
@@ -32,9 +42,35 @@ export function createPlan(plan: any) {
   statement.finalizeSync()
 }
 
-export function getPlans() {
+
+export function deletePlan(id: number) {
+  const statement = db.prepareSync(`
+    DELETE FROM plans
+    WHERE id = $id
+  `)
+
+  statement.executeSync({
+    $id: id,
+  })
+
+  statement.finalizeSync()
+}
+
+export function getPlanById(id: number): Plan | null {
+  const result = db.getFirstSync(
+    `
+      SELECT * FROM plans
+      WHERE id = ?
+    `,
+    [id]
+  )
+
+  return result as Plan | null
+}
+
+export function getPlans(): Plan[] {
   return db.getAllSync(`
     SELECT * FROM plans
     ORDER BY id DESC
-  `)
+  `) as Plan[]
 }
