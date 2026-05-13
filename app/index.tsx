@@ -14,6 +14,9 @@ import { router, useFocusEffect } from "expo-router";
 
 import { getPlans, deletePlan, initDatabase } from "../services/database";
 
+// @ts-expect-error
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 export default function Home() {
   const [plans, setPlans] = useState<any[]>([]);
 
@@ -48,8 +51,6 @@ export default function Home() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>BondUp 🚀</Text>
-
       <TouchableOpacity
         style={styles.button}
         onPress={() => router.push("/create")}
@@ -87,7 +88,7 @@ export default function Home() {
                 style={styles.deleteButton}
                 onPress={() => handleDelete(item.id)}
               >
-                <Text style={styles.deleteButtonText}>Eliminar</Text>
+                <Ionicons name="trash-outline" size={22} color="#FF3B30" />
               </TouchableOpacity>
             </View>
           </TouchableOpacity>
@@ -129,6 +130,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
     marginBottom: 14,
+    overflow: 'hidden',
   },
 
   cardTitle: {
@@ -142,17 +144,9 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   deleteButton: {
-    marginTop: 14,
-    backgroundColor: "#FF3B30",
-    padding: 12,
-    borderRadius: 12,
-  },
-
-  deleteButtonText: {
-    color: "#FFF",
-    textAlign: "center",
-    fontWeight: "600",
-  },
+  alignSelf: 'flex-end',
+  marginTop: 12,
+},
   cardImage: {
     width: "100%",
     height: 180,

@@ -33,27 +33,27 @@ export default function PlanDetails() {
         <Text style={styles.description}>{plan.description}</Text>
 
         <Text style={styles.location}>
-          📍 {Number(plan.latitude).toFixed(4)}
-          {" - "}
-          {Number(plan.longitude).toFixed(4)}
+          📍 {plan.locationText || "Sin ubicación"}
         </Text>
 
-        <MapView
-          style={styles.map}
-          initialRegion={{
-            latitude: plan.latitude,
-            longitude: plan.longitude,
-            latitudeDelta: 0.02,
-            longitudeDelta: 0.02,
-          }}
-        >
-          <Marker
-            coordinate={{
+        {plan.latitude && plan.longitude ? (
+          <MapView
+            style={styles.map}
+            initialRegion={{
               latitude: plan.latitude,
               longitude: plan.longitude,
+              latitudeDelta: 0.02,
+              longitudeDelta: 0.02,
             }}
-          />
-        </MapView>
+          >
+            <Marker
+              coordinate={{
+                latitude: plan.latitude,
+                longitude: plan.longitude,
+              }}
+            />
+          </MapView>
+        ) : null}
       </View>
     </ScrollView>
   );
