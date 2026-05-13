@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+
 import {
   View,
   Text,
@@ -7,9 +8,12 @@ import {
   StyleSheet,
 } from 'react-native'
 
-import { router } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
 
-import { getPlans, initDatabase } from './services/database'
+import {
+  getPlans,
+  initDatabase,
+} from '../services/database'
 
 export default function Home() {
   const [plans, setPlans] = useState<any[]>([])
@@ -19,18 +23,24 @@ export default function Home() {
     setPlans(data)
   }
 
-  useEffect(() => {
-    initDatabase()
-    loadPlans()
-  }, [])
+  useFocusEffect(
+    useCallback(() => {
+      initDatabase()
+      loadPlans()
+    }, [])
+  )
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>BondUp 🚀</Text>
+      <Text style={styles.title}>
+        BondUp 🚀
+      </Text>
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => router.push('/create')}
+        onPress={() =>
+          router.push('/create')
+        }
       >
         <Text style={styles.buttonText}>
           Crear plan
@@ -39,14 +49,17 @@ export default function Home() {
 
       <FlatList
         data={plans}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) =>
+          item.id.toString()
+        }
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>
               {item.title}
             </Text>
 
-            <Text>
+            <Text style={styles.cardDescription}>
               {item.description}
             </Text>
           </View>
@@ -59,8 +72,8 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
     backgroundColor: '#F5F5F5',
+    padding: 20,
   },
 
   title: {
@@ -80,18 +93,24 @@ const styles = StyleSheet.create({
     color: '#FFF',
     textAlign: 'center',
     fontWeight: '600',
+    fontSize: 16,
   },
 
   card: {
     backgroundColor: '#FFF',
+    borderRadius: 18,
     padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
+    marginBottom: 14,
   },
 
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 6,
+  },
+
+  cardDescription: {
+    color: '#666',
+    lineHeight: 22,
   },
 })
