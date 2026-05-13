@@ -20,6 +20,8 @@ import MapView, { Marker } from "react-native-maps";
 
 import { createPlan } from "../services/database";
 
+import { colors } from "../theme/colors";
+
 export default function CreatePlan() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -115,36 +117,63 @@ export default function CreatePlan() {
         onChangeText={setLocationText}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handlePickImage}>
-        <Text style={styles.buttonText}>Seleccionar foto</Text>
-      </TouchableOpacity>
+      <View style={styles.optionalContainer}>
+        <Text style={styles.sectionTitle}>Datos opcionales</Text>
 
-      {image ? <Image source={{ uri: image }} style={styles.image} /> : null}
+        <View style={styles.optionalGrid}>
+          <View style={styles.optionalItem}>
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={handlePickImage}
+            >
+              <Text style={styles.buttonText}>Foto</Text>
+            </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={handleGetLocation}>
-        <Text style={styles.buttonText}>Usar mi ubicación actual</Text>
-      </TouchableOpacity>
+            {image ? (
+              <Image source={{ uri: image }} style={styles.preview} />
+            ) : null}
+          </View>
 
-      {location ? (
-        <MapView
-          style={styles.previewMap}
-          initialRegion={{
-            latitude: location.latitude,
-            longitude: location.longitude,
-            latitudeDelta: 0.02,
-            longitudeDelta: 0.02,
-          }}
+          <View style={styles.optionalItem}>
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={handleGetLocation}
+            >
+              <Text style={styles.buttonText}>Ubicación</Text>
+            </TouchableOpacity>
+
+            {location ? (
+              <MapView
+                style={styles.preview}
+                initialRegion={{
+                  latitude: location.latitude,
+                  longitude: location.longitude,
+                  latitudeDelta: 0.02,
+                  longitudeDelta: 0.02,
+                }}
+              >
+                <Marker coordinate={location} />
+              </MapView>
+            ) : null}
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.actionsContainer}>
+        <TouchableOpacity
+          style={[styles.button, styles.cancelButton]}
+          onPress={() => router.back()}
         >
-          <Marker coordinate={location} />
-        </MapView>
-      ) : null}
+          <Text style={styles.cancelButtonText}>Cancelar</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.button, styles.saveButton]}
-        onPress={handleSavePlan}
-      >
-        <Text style={styles.buttonText}>Guardar plan</Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.button, styles.saveButton]}
+          onPress={handleSavePlan}
+        >
+          <Text style={styles.buttonText}>Guardar plan</Text>
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
@@ -163,7 +192,7 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: "#FFF",
+    backgroundColor: colors.white,
     padding: 16,
     borderRadius: 14,
     marginBottom: 16,
@@ -176,18 +205,19 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: "#111",
+    backgroundColor: colors.black,
     padding: 16,
     borderRadius: 14,
     marginBottom: 16,
+    flex: 1,
   },
 
   saveButton: {
-    marginTop: 20,
+    backgroundColor: colors.primary,
   },
 
   buttonText: {
-    color: "#FFF",
+    color: colors.white,
     textAlign: "center",
     fontWeight: "600",
     fontSize: 16,
@@ -200,12 +230,60 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
-
-
   previewMap: {
     width: "100%",
     height: 180,
     borderRadius: 16,
     marginBottom: 16,
+  },
+  optionalContainer: {
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 20,
+  },
+
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 16,
+    color: colors.black,
+  },
+
+  optionalGrid: {
+    flexDirection: "row",
+    gap: 12,
+  },
+
+  optionalItem: {
+    flex: 1,
+  },
+
+  secondaryButton: {
+    backgroundColor: colors.black,
+    padding: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    marginBottom: 12,
+  },
+
+  preview: {
+    width: "100%",
+    height: 140,
+    borderRadius: 14,
+  },
+  actionsContainer: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  cancelButton: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.secondary,
+  },
+  cancelButtonText: {
+    color: colors.black,
+    textAlign: "center",
+    fontWeight: "600",
   },
 });
