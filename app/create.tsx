@@ -12,11 +12,10 @@ import {
 } from "react-native";
 
 import * as ImagePicker from "expo-image-picker";
-import * as Location from "expo-location";
+
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 import { router } from "expo-router";
-
-import MapView, { Marker } from "react-native-maps";
 
 import { createPlan } from "../services/database";
 
@@ -25,15 +24,10 @@ import { colors } from "../theme/colors";
 export default function CreatePlan() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-
   const [image, setImage] = useState("");
-
-  const [location, setLocation] = useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
-
   const [locationText, setLocationText] = useState("");
+  const [date, setDate] = useState<Date | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   async function handlePickImage() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -54,24 +48,6 @@ export default function CreatePlan() {
     }
   }
 
-  async function handleGetLocation() {
-    const permission = await Location.requestForegroundPermissionsAsync();
-
-    if (!permission.granted) {
-      Alert.alert("Permiso requerido", "Necesitamos acceso a la ubicación");
-
-      return;
-    }
-
-    const currentLocation = await Location.getCurrentPositionAsync();
-
-    setLocation({
-      latitude: currentLocation.coords.latitude,
-
-      longitude: currentLocation.coords.longitude,
-    });
-  }
-
   function handleSavePlan() {
     if (!title.trim()) {
       Alert.alert("Error", "Ingresá un título");
@@ -83,9 +59,8 @@ export default function CreatePlan() {
       title,
       description,
       image,
-      locationText: locationText,
-      latitude: location?.latitude || 0,
-      longitude: location?.longitude || 0,
+      locationText,
+      date: date ? date.toISOString() : null
     });
 
     router.back();
@@ -111,53 +86,49 @@ export default function CreatePlan() {
       />
 
       <TextInput
-        placeholder="Lugar o dirección (opcional)"
+        placeholder="Lugar"
         style={styles.input}
         value={locationText}
         onChangeText={setLocationText}
       />
 
-      <View style={styles.optionalContainer}>
-        <Text style={styles.sectionTitle}>Datos opcionales</Text>
+      <TouchableOpacity
+        style={styles.dateButton}
+        onPress={() => setShowDatePicker(true)}
+      >
+        <Text style={styles.dateButtonText}>
+          {date ? `📅 ${date.toLocaleDateString()}` : "Seleccionar fecha"}
+        </Text>
+      </TouchableOpacity>
 
-        <View style={styles.optionalGrid}>
-          <View style={styles.optionalItem}>
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={handlePickImage}
-            >
-              <Text style={styles.buttonText}>Foto</Text>
-            </TouchableOpacity>
+      {showDatePicker && (
+        <DateTimePicker
+          value={date || new Date()}
+          mode="date"
+          display="default"
+          onChange={(event, selectedDate) => {
+            setShowDatePicker(false);
 
-            {image ? (
-              <Image source={{ uri: image }} style={styles.preview} />
-            ) : null}
-          </View>
+            if (selectedDate) {
+              setDate(selectedDate);
+            }
+          }}
+        />
+      )}
 
-          <View style={styles.optionalItem}>
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={handleGetLocation}
-            >
-              <Text style={styles.buttonText}>Ubicación</Text>
-            </TouchableOpacity>
+        <View style={styles.optionalItem}>
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={handlePickImage}
+          >
+            <Text style={styles.buttonText}>Seleccionar foto</Text>
+          </TouchableOpacity>
 
-            {location ? (
-              <MapView
-                style={styles.preview}
-                initialRegion={{
-                  latitude: location.latitude,
-                  longitude: location.longitude,
-                  latitudeDelta: 0.02,
-                  longitudeDelta: 0.02,
-                }}
-              >
-                <Marker coordinate={location} />
-              </MapView>
-            ) : null}
-          </View>
+          {image ? (
+            <Image source={{ uri: image }} style={styles.preview} />
+          ) : null}
         </View>
-      </View>
+
 
       <View style={styles.actionsContainer}>
         <TouchableOpacity
@@ -204,45 +175,6 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
 
-  button: {
-    backgroundColor: colors.black,
-    padding: 16,
-    borderRadius: 14,
-    marginBottom: 16,
-    flex: 1,
-  },
-
-  saveButton: {
-    backgroundColor: colors.primary,
-  },
-
-  buttonText: {
-    color: colors.white,
-    textAlign: "center",
-    fontWeight: "600",
-    fontSize: 16,
-  },
-
-  image: {
-    width: "100%",
-    height: 220,
-    borderRadius: 16,
-    marginBottom: 16,
-  },
-
-  previewMap: {
-    width: "100%",
-    height: 180,
-    borderRadius: 16,
-    marginBottom: 16,
-  },
-  optionalContainer: {
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 20,
-  },
-
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
@@ -250,13 +182,8 @@ const styles = StyleSheet.create({
     color: colors.black,
   },
 
-  optionalGrid: {
-    flexDirection: "row",
-    gap: 12,
-  },
-
   optionalItem: {
-    flex: 1,
+    width: "100%",
   },
 
   secondaryButton: {
@@ -269,21 +196,55 @@ const styles = StyleSheet.create({
 
   preview: {
     width: "100%",
-    height: 140,
-    borderRadius: 14,
+    height: 180,
+    borderRadius: 16,
   },
+
   actionsContainer: {
     flexDirection: "row",
     gap: 12,
+    marginTop: 12,
   },
+
+  button: {
+    padding: 16,
+    borderRadius: 14,
+    flex: 1,
+  },
+
+  saveButton: {
+    backgroundColor: colors.primary,
+  },
+
   cancelButton: {
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.secondary,
   },
+
+  buttonText: {
+    color: colors.white,
+    textAlign: "center",
+    fontWeight: "600",
+    fontSize: 16,
+  },
+
   cancelButtonText: {
     color: colors.black,
     textAlign: "center",
     fontWeight: "600",
+    fontSize: 16,
+  },
+  dateButton: {
+    backgroundColor: colors.white,
+    padding: 16,
+    borderRadius: 14,
+    marginBottom: 16,
+  },
+
+  dateButtonText: {
+    fontSize: 16,
+    color: colors.black,
+    fontWeight: "500",
   },
 });

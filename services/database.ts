@@ -6,8 +6,7 @@ export type Plan = {
   description: string
   image: string
   locationText: string
-  latitude: number
-  longitude: number
+  date: string | null
 }
 
 
@@ -20,17 +19,16 @@ export function initDatabase() {
       title TEXT,
       description TEXT,
       image TEXT,
-      latitude REAL,
-      longitude REAL,
-      locationText TEXT
+      locationText TEXT,
+      date TEXT
     );
   `)
 }
 
 export function createPlan(plan: any) {
   const statement = db.prepareSync(`
-    INSERT INTO plans (title, description, image,locationText, latitude, longitude)
-    VALUES ($title, $description, $image, $locationText, $latitude, $longitude)
+    INSERT INTO plans (title, description, image,locationText,date)
+    VALUES ($title, $description, $image, $locationText, $date)
   `)
 
   statement.executeSync({
@@ -38,8 +36,7 @@ export function createPlan(plan: any) {
     $description: plan.description,
     $image: plan.image,
     $locationText: plan.locationText,
-    $latitude: plan.latitude,
-    $longitude: plan.longitude,
+    $date: plan.date,
   })
 
   statement.finalizeSync()
