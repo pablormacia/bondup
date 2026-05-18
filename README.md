@@ -12,9 +12,7 @@ El proyecto fue creado como demo práctica para un workshop sobre desarrollo de 
 - Persistencia local con SQLite
 - Navegación con Expo Router
 - Captura de imágenes desde galería
-- Ubicación opcional del usuario
 - Vista detalle de cada plan
-- Integración con mapas
 - Componentización de UI
 - TypeScript
 - Diseño mobile moderno
@@ -27,9 +25,7 @@ El proyecto fue creado como demo práctica para un workshop sobre desarrollo de 
 - Expo SDK 54
 - Expo Router
 - Expo SQLite
-- Expo Location
 - Expo Image Picker
-- React Native Maps
 - TypeScript
 
 ---
@@ -44,13 +40,12 @@ El proyecto fue creado como demo práctica para un workshop sobre desarrollo de 
 ## Create Plan
 - Formulario de creación
 - Imagen opcional
-- Ubicación opcional
-- Vista previa del mapa
+- Fecha
 
 ## Plan Detail
 - Imagen completa
 - Información del plan
-- Mapa interactivo
+- Fecha
 
 ---
 
@@ -80,7 +75,6 @@ npx expo start
   "expo": "~54.0.33",
   "expo-router": "~6.0.23",
   "expo-sqlite": "~16.0.10",
-  "expo-location": "~19.0.8",
   "expo-image-picker": "~17.0.11",
   "react-native-maps": "*"
 }
